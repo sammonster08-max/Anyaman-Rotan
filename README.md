@@ -1,29 +1,42 @@
 # Anyaman Rotan
 
-Aplikasi pencatatan produksi anyaman rotan offline untuk Android.
+Aplikasi Android berbahasa Indonesia untuk mencatat produksi anyaman rotan. Catatan disimpan di database SQLite pada HP; fitur pencatatan, laporan, dan cadangan tidak memerlukan internet setelah APK dipasang.
 
-## Fitur
-- Data model dan harga jasa per buah.
-- Pencatatan barang masuk, selesai dikerjakan, dan disetor.
-- Validasi agar jumlah selesai tidak melebihi barang yang belum dikerjakan.
-- Validasi agar jumlah setoran tidak melebihi barang selesai yang belum disetor.
-- Ringkasan stok dan nilai jasa berdasarkan jumlah yang disetor.
-- Laporan hari ini, 7 hari terakhir, bulan ini, semua tanggal, dan filter per model.
-- Tanggal dan jam otomatis mengikuti jam HP.
-- Data disimpan di penyimpanan lokal browser/aplikasi.
+## Isi aplikasi
 
-## Cara membuat APK lewat GitHub dari HP
-1. Buat repository baru bernama `Anyaman-Rotan` di GitHub.
-2. Upload seluruh isi folder ZIP ini ke repository (termasuk folder `.github`).
-3. Buka tab **Actions** di repository.
-4. Pilih workflow **Build APK Anyaman Rotan** lalu tekan **Run workflow**. Jika workflow sudah berjalan otomatis setelah upload, buka proses paling baru.
-5. Tunggu sampai tanda hijau selesai.
-6. Buka proses tersebut, gulir ke bagian **Artifacts**, lalu unduh `Anyaman-Rotan-APK`.
-7. Ekstrak ZIP hasil unduhan, lalu pasang `app-debug.apk` di HP Android. Izinkan pemasangan dari sumber tersebut jika Android meminta.
+- Ringkasan barang masuk, selesai, belum dikerjakan, sudah disetor, sisa setoran, dan nilai jasa.
+- Model anyaman dengan harga jasa; model dapat diedit atau dinonaktifkan tanpa menghapus riwayat.
+- Catatan barang masuk, pekerjaan selesai, dan setoran. Jumlah selesai/setor diperiksa terhadap stok yang tersedia.
+- Harga jasa dicatat pada setiap transaksi. Perubahan harga model hanya berlaku untuk transaksi baru.
+- Laporan harian, mingguan, bulanan, rentang tanggal, model, dan pemberi pekerjaan; laporan dapat dibagikan, disimpan sebagai PDF, atau diekspor sebagai CSV.
+- Cadangan database ke JSON, pemulihan cadangan, dan konfirmasi dua kali sebelum menghapus seluruh data.
+- Penyelesaian dan setoran dialokasikan ke barang masuk secara FIFO agar sisa stok per pemberi pekerjaan dapat dilaporkan.
 
-## Catatan penting
-- APK hasil GitHub Actions adalah APK debug untuk uji coba/pribadi, bukan rilis Play Store.
-- Semua data disimpan di perangkat. Jangan hapus data aplikasi atau uninstall sebelum membuat salinan/backup; fitur ekspor backup database belum disertakan pada versi awal.
-- Jam transaksi memakai waktu perangkat. Pastikan tanggal, zona waktu, dan jam HP benar.
-- Nilai jasa laporan dihitung dari jumlah barang yang disetor dikalikan harga model saat ini. Jika harga model diubah, laporan lama juga akan memakai harga baru. Catat harga dengan konsisten; fitur penguncian harga per transaksi dapat ditambahkan pada versi berikutnya.
-- Sebelum digunakan untuk pencatatan usaha sesungguhnya, uji dengan data contoh dan pastikan perhitungan sesuai kesepakatan pemberi pekerjaan.
+## Membuat dan mengunduh APK hanya dengan HP
+
+1. Buka repositori ini di GitHub, lalu pilih tab **Actions**.
+2. Pilih workflow **Build APK Anyaman Rotan**.
+3. Tekan **Run workflow**, pilih cabang `main`, kemudian jalankan.
+4. Tunggu sampai workflow berstatus berhasil (centang hijau). Build berjalan di GitHub Actions; jangan anggap APK sudah tersedia sebelum proses ini berhasil.
+5. Buka hasil proses workflow dan unduh artifact **Anyaman-Rotan-APK**.
+6. Ekstrak ZIP artifact, buka `Anyaman-Rotan.apk`, lalu izinkan pemasangan dari sumber tersebut jika Android memintanya.
+
+Workflow berjalan otomatis setiap kali ada perubahan ke cabang `main`. APK yang dibuat adalah APK debug untuk pemasangan pribadi, bukan paket rilis Play Store.
+
+## Pengembangan
+
+Memerlukan Node.js 22, Java JDK 17, Android SDK, dan Gradle Android:
+
+```sh
+npm ci
+npm test
+npm run android:debug
+```
+
+Perintah tersebut membundel aplikasi, menyinkronkan plugin, lalu membangun APK. APK lokal akan berada di `android/app/build/outputs/apk/debug/app-debug.apk`. Jika membuat proyek Android baru dari awal, jalankan `npx cap add android` terlebih dahulu; folder Android sudah disertakan di repositori ini.
+
+## Penyimpanan dan cadangan
+
+Database SQLite berada di penyimpanan aplikasi pada HP. Cadangkan data dari menu **Data** secara berkala dan simpan file JSON ke lokasi terpisah. Pemulihan mengganti seluruh database aktif, sehingga aplikasi meminta konfirmasi terlebih dahulu. Menghapus data aplikasi atau mencopot pemasangan dapat menghapus database di HP; pulihkan dari file cadangan untuk mengembalikannya.
+
+Laporan periode menampilkan transaksi yang terjadi dalam periode yang dipilih, sementara angka sisa stok menunjukkan kondisi terkini. Jika pemberi pekerjaan tidak diisi saat barang masuk, transaksi tersebut masuk ke laporan “tanpa nama pemberi pekerjaan”.

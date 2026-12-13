@@ -1,35 +1,99 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#245b3c"><title>Anyaman Rotan</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#245b3c">
+  <meta name="description" content="Pencatatan produksi anyaman rotan yang sederhana dan bekerja offline.">
+  <title>Anyaman Rotan</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><img src="logo.png" alt="Logo Anyaman Rotan"><div><b>Anyaman Rotan</b><small>Catatan produksi & jasa</small></div><span class="offline">OFFLINE</span></header>
-<nav><button class="tab active" data-page="dashboard">Beranda</button><button class="tab" data-page="transaksi">Catat</button><button class="tab" data-page="model">Model</button><button class="tab" data-page="laporan">Laporan</button></nav>
-<main>
-<section id="dashboard" class="page active">
-<h2>Ringkasan usaha</h2><div class="cards">
-<div class="card"><small>Barang belum dikerjakan</small><strong id="sBelum">0</strong></div>
-<div class="card"><small>Selesai belum disetor</small><strong id="sSelesai">0</strong></div>
-<div class="card"><small>Sudah disetor</small><strong id="sSetor">0</strong></div>
-<div class="card"><small>Jasa dari setoran</small><strong id="sUang">Rp0</strong></div></div>
-<h3>Aktivitas terakhir</h3><div id="recent" class="list empty">Belum ada aktivitas.</div>
-</section>
-<section id="transaksi" class="page">
-<h2>Catat pekerjaan</h2>
-<div class="panel"><h3>1. Barang masuk</h3><form id="formMasuk">
-<label>Model anyaman<select id="mMasuk" required></select></label><label>Jumlah diterima<input id="jMasuk" type="number" min="1" required></label><label>Nama pemberi pekerjaan (opsional)<input id="pMasuk" placeholder="Nama / kelompok"></label><label>Catatan<input id="cMasuk" placeholder="Catatan tambahan"></label><button class="primary">Simpan barang masuk</button></form></div>
-<div class="panel"><h3>2. Pekerjaan selesai</h3><form id="formSelesai"><label>Model<select id="mSelesai" required></select></label><label>Jumlah selesai<input id="jSelesai" type="number" min="1" required></label><button class="primary">Simpan hasil pekerjaan</button></form></div>
-<div class="panel"><h3>3. Barang disetor</h3><form id="formSetor"><label>Model<select id="mSetor" required></select></label><label>Jumlah disetor<input id="jSetor" type="number" min="1" required></label><button class="primary">Simpan setoran</button></form></div>
-<p class="hint">Tanggal dan jam dicatat otomatis dari HP. Pastikan tanggal dan waktu HP benar.</p>
-</section>
-<section id="model" class="page">
-<h2>Model & harga jasa</h2><form id="formModel" class="panel"><label>Nama model<input id="namaModel" required placeholder="Contoh: Keranjang A"></label><label>Harga jasa per buah (Rp)<input id="hargaModel" type="number" min="0" required></label><button class="primary">Tambah model</button></form><div id="models" class="list"></div>
-</section>
-<section id="laporan" class="page">
-<h2>Laporan pekerjaan</h2><div class="panel"><label>Periode laporan<select id="periode"><option value="hari">Hari ini</option><option value="minggu">7 hari terakhir</option><option value="bulan">Bulan ini</option><option value="semua">Semua tanggal</option></select></label><label>Filter model<select id="filterModel"><option value="">Semua model</option></select></label><button id="refreshReport" class="primary">Tampilkan laporan</button><button id="share" class="secondary">Bagikan laporan</button></div><div id="reportResult" class="panel"></div><h3>Riwayat transaksi</h3><div id="history" class="list"></div></section>
-</main><footer>Anyaman Rotan • Data tersimpan di perangkat ini</footer>
-<script src="app.js"></script>
-</body></html>
+  <header class="topbar">
+    <img src="assets/icon.png" alt="Logo Anyaman Rotan">
+    <div><b>Anyaman Rotan</b><small>Catatan produksi &amp; jasa</small></div>
+    <span class="offline"><i></i> OFFLINE</span>
+  </header>
+  <nav class="tabs" aria-label="Navigasi utama">
+    <button class="tab active" data-page="dashboard"><span>⌂</span>Beranda</button>
+    <button class="tab" data-page="transaksi"><span>＋</span>Catat</button>
+    <button class="tab" data-page="model"><span>▤</span>Model</button>
+    <button class="tab" data-page="laporan"><span>▥</span>Laporan</button>
+    <button class="tab" data-page="data"><span>⚙</span>Data</button>
+  </nav>
+  <main>
+    <section id="dashboard" class="page active">
+      <div class="page-heading"><div><p class="eyebrow">RINGKASAN USAHA</p><h1>Beranda</h1></div><span id="todayLabel" class="date-label"></span></div>
+      <div class="cards">
+        <article class="stat-card"><span class="stat-icon">📥</span><small>Total barang masuk</small><strong id="sMasuk">0</strong><span>buah sepanjang waktu</span></article>
+        <article class="stat-card"><span class="stat-icon">🧺</span><small>Total barang selesai</small><strong id="sSelesaiTotal">0</strong><span>buah dikerjakan</span></article>
+        <article class="stat-card"><span class="stat-icon">🪵</span><small>Belum dikerjakan</small><strong id="sBelum">0</strong><span>buah menunggu</span></article>
+        <article class="stat-card"><span class="stat-icon">📦</span><small>Sudah disetor</small><strong id="sSetor">0</strong><span>buah diserahkan</span></article>
+        <article class="stat-card"><span class="stat-icon">⏳</span><small>Selesai, belum disetor</small><strong id="sSisaSetor">0</strong><span>buah siap disetor</span></article>
+        <article class="stat-card stat-money"><span class="stat-icon">💰</span><small>Total pendapatan jasa</small><strong id="sUang">Rp0</strong><span>dari barang disetor</span></article>
+      </div>
+      <div class="section-title"><h2>Aktivitas terbaru</h2><button class="text-button" data-go="laporan">Lihat laporan</button></div>
+      <div id="recent" class="list empty-state">Belum ada aktivitas. Catat barang masuk untuk memulai.</div>
+    </section>
+
+    <section id="transaksi" class="page">
+      <div class="page-heading"><div><p class="eyebrow">PRODUKSI</p><h1>Catat pekerjaan</h1></div></div>
+      <p class="intro">Catat jumlah barang pada setiap tahap. Tanggal dan jam mengikuti perangkat ini.</p>
+      <div class="panel"><div class="panel-heading"><span class="step">1</span><div><h2>Barang masuk</h2><p>Barang yang diterima untuk dikerjakan</p></div></div>
+        <form id="formMasuk">
+          <label>Model anyaman<select id="mMasuk" required></select></label>
+          <label>Jumlah barang masuk<input id="jMasuk" type="number" min="1" step="1" inputmode="numeric" required></label>
+          <label>Nama pemberi pekerjaan<input id="pMasuk" maxlength="100" placeholder="Contoh: Bu Sari"></label>
+          <label>Catatan tambahan <span class="optional">(opsional)</span><textarea id="cMasuk" maxlength="500" rows="2" placeholder="Warna, ukuran, atau keterangan lain"></textarea></label>
+          <button class="primary" type="submit">Simpan barang masuk</button>
+        </form>
+      </div>
+      <div class="panel"><div class="panel-heading"><span class="step">2</span><div><h2>Pekerjaan selesai</h2><p>Jumlah yang telah selesai dianyam</p></div></div>
+        <form id="formSelesai"><label>Model anyaman<select id="mSelesai" required></select></label><div id="sisaKerja" class="form-hint"></div><label>Jumlah selesai<input id="jSelesai" type="number" min="1" step="1" inputmode="numeric" required></label><button class="primary" type="submit">Simpan hasil pekerjaan</button></form>
+      </div>
+      <div class="panel"><div class="panel-heading"><span class="step">3</span><div><h2>Barang disetor</h2><p>Jumlah barang selesai yang diserahkan</p></div></div>
+        <form id="formSetor"><label>Model anyaman<select id="mSetor" required></select></label><div id="sisaSetorHint" class="form-hint"></div><label>Jumlah disetor<input id="jSetor" type="number" min="1" step="1" inputmode="numeric" required></label><button class="primary" type="submit">Simpan setoran</button></form>
+      </div>
+    </section>
+
+    <section id="model" class="page">
+      <div class="page-heading"><div><p class="eyebrow">DAFTAR PRODUK</p><h1>Model anyaman</h1></div></div>
+      <p class="intro">Atur nama dan harga jasa per buah. Harga pada catatan lama tidak berubah.</p>
+      <form id="formModel" class="panel">
+        <h2 id="modelFormTitle">Tambah model</h2><input id="modelId" type="hidden">
+        <label>Nama model<input id="namaModel" maxlength="100" required placeholder="Contoh: Keranjang kecil"></label>
+        <label>Harga jasa per buah (Rp)<input id="hargaModel" type="number" min="0" step="1" inputmode="numeric" required placeholder="Contoh: 15000"></label>
+        <div class="button-row"><button id="cancelModelEdit" class="secondary hidden" type="button">Batal</button><button id="saveModel" class="primary" type="submit">Tambah model</button></div>
+      </form>
+      <div id="models" class="list empty-state"></div>
+    </section>
+
+    <section id="laporan" class="page">
+      <div class="page-heading"><div><p class="eyebrow">RINGKASAN &amp; RIWAYAT</p><h1>Laporan</h1></div></div>
+      <div class="panel">
+        <label>Periode<select id="periode"><option value="hari">Hari ini</option><option value="minggu">7 hari terakhir</option><option value="bulan">Bulan ini</option><option value="semua">Semua tanggal</option><option value="rentang">Pilih rentang tanggal</option></select></label>
+        <div id="dateRange" class="date-range hidden"><label>Dari tanggal<input id="dateFrom" type="date"></label><label>Sampai tanggal<input id="dateTo" type="date"></label></div>
+        <label>Model<select id="filterModel"><option value="">Semua model</option></select></label>
+        <label>Pemberi pekerjaan<select id="filterProvider"><option value="">Semua pemberi pekerjaan</option></select></label>
+        <button id="refreshReport" class="primary" type="button">Tampilkan laporan</button>
+      </div>
+      <div id="reportResult" class="panel report-panel"></div>
+      <div class="report-actions"><button id="share" class="secondary" type="button">Bagikan laporan</button><button id="pdf" class="secondary" type="button">Simpan / cetak PDF</button><button id="csv" class="secondary" type="button">Ekspor CSV</button></div>
+      <div class="section-title"><h2>Riwayat transaksi</h2></div><div id="history" class="list empty-state"></div>
+    </section>
+
+    <section id="data" class="page">
+      <div class="page-heading"><div><p class="eyebrow">KEAMANAN DATA</p><h1>Data &amp; cadangan</h1></div></div>
+      <p class="intro">Semua catatan tersimpan di HP ini. Buat cadangan secara berkala agar data tetap aman.</p>
+      <div class="panel data-action"><div class="action-icon">⬇</div><div><h2>Cadangkan data</h2><p>Simpan salinan database ke file atau bagikan ke penyimpanan lain.</p></div><button id="backup" class="primary" type="button">Buat cadangan</button></div>
+      <div class="panel data-action"><div class="action-icon">⬆</div><div><h2>Pulihkan cadangan</h2><p>Data saat ini akan diganti dengan isi file cadangan.</p></div><button id="restore" class="secondary" type="button">Pilih file cadangan</button><input id="restoreFile" class="hidden" type="file" accept=".json,application/json"></div>
+      <div class="panel data-action danger-panel"><div class="action-icon">!</div><div><h2>Hapus semua data</h2><p>Menghapus catatan produksi dan model dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</p></div><button id="clearData" class="danger-button" type="button">Hapus data</button></div>
+      <div class="about"><b>Anyaman Rotan</b><span>Data disimpan secara lokal. Aplikasi dapat digunakan tanpa koneksi internet.</span><span id="appVersion">Versi 1.0</span></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer>Anyaman Rotan <span>•</span> Data tersimpan di perangkat ini</footer>
+  <script src="app.bundle.js"></script>
+</body>
+</html>
