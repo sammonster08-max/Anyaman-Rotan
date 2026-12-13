@@ -1,6 +1,5 @@
 {
   "appId": "id.anyamanrotan.app",
   "appName": "Anyaman Rotan",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "webDir": "www"
 }
