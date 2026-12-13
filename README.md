@@ -20,6 +20,7 @@ Aplikasi Android berbahasa Indonesia untuk mencatat produksi anyaman rotan. Cata
 4. Tunggu sampai workflow berstatus berhasil (centang hijau). Build berjalan di GitHub Actions; jangan anggap APK sudah tersedia sebelum proses ini berhasil.
 5. Buka hasil proses workflow dan unduh artifact **Anyaman-Rotan-APK**.
 6. Ekstrak ZIP artifact, buka `Anyaman-Rotan.apk`, lalu izinkan pemasangan dari sumber tersebut jika Android memintanya.
+7. Pastikan nama file hasil adalah `Anyaman-Rotan.apk`, bukan file ZIP. Artifact terbaru juga menyertakan `SHA256SUMS.txt` untuk memeriksa hasil unduhan.
 
 Workflow berjalan otomatis setiap kali ada perubahan ke cabang `main`. APK yang dibuat adalah APK debug untuk pemasangan pribadi, bukan paket rilis Play Store.
 

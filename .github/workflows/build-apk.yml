@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run application tests
+        run: npm test
+
       - name: Build web application
         run: npm run build
 
@@ -60,10 +63,23 @@ jobs:
       - name: Name APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Anyaman-Rotan.apk
 
+      - name: Verify APK alignment
+        run: |
+          "$ANDROID_SDK_ROOT/build-tools/34.0.0/zipalign" -c -v 4 Anyaman-Rotan.apk
+
+      - name: Verify APK signature
+        run: |
+          "$ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner" verify --verbose --print-certs Anyaman-Rotan.apk
+
+      - name: Create checksums
+        run: sha256sum Anyaman-Rotan.apk > SHA256SUMS.txt
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Anyaman-Rotan-APK
-          path: Anyaman-Rotan.apk
+          path: |
+            Anyaman-Rotan.apk
+            SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
