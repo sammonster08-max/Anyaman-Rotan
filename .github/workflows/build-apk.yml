@@ -58,6 +58,18 @@ jobs:
       - name: Sync Capacitor plugins and assets
         run: npx cap sync android
 
+      - name: Configure persistent debug signing key
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.ANYAMAN_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+            chmod 600 "$HOME/.android/debug.keystore"
+          else
+            echo "::warning::ANYAMAN_DEBUG_KEYSTORE_BASE64 is not configured; this APK will use an ephemeral signing key."
+          fi
+
       - name: Build debug APK
         run: cd android && ./gradlew assembleDebug
 

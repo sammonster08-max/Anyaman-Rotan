@@ -17,8 +17,11 @@ Perubahan:
 
 ## Jika Android menampilkan "Aplikasi tidak terpasang"
 - Pastikan file yang dipasang adalah `Anyaman-Rotan.apk` hasil artifact terbaru, bukan ZIP artifact.
+- Versi lama APK ditandatangani dengan kunci berbeda. Cadangkan data dari menu **Data**, hapus aplikasi versi lama dari HP, lalu instal APK terbaru.
 - Unduh ulang jika ukuran file 0 byte atau unduhan belum selesai.
 - Buka Setelan > Keamanan/Privasi > Instal aplikasi tidak dikenal, lalu izinkan aplikasi File Manager yang digunakan.
 - Jika tetap gagal, kirim screenshot pesan lengkap dan file `SHA256SUMS.txt` dari artifact.
 
 Catatan: workflow menghasilkan APK debug bertanda tangan otomatis oleh Android Gradle Plugin untuk pengujian/pemasangan pribadi. Untuk Play Store diperlukan konfigurasi signing release tersendiri.
+
+Untuk memakai kunci yang sama pada build selanjutnya, tambahkan secret repositori `ANYAMAN_DEBUG_KEYSTORE_BASE64` berisi keystore debug dalam format Base64. Buat keystore dengan alias `androiddebugkey` dan kata sandi `android` untuk store maupun key. Workflow akan memasangnya sebagai kunci debug sebelum build.

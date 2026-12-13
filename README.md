@@ -24,6 +24,8 @@ Aplikasi Android berbahasa Indonesia untuk mencatat produksi anyaman rotan. Cata
 
 Workflow berjalan otomatis setiap kali ada perubahan ke cabang `main`. APK yang dibuat adalah APK debug untuk pemasangan pribadi, bukan paket rilis Play Store.
 
+Jika memasang build yang lebih baru menampilkan **Aplikasi tidak terpasang**, cadangkan data dari menu **Data**, hapus aplikasi lama, lalu pasang APK terbaru. Build lama dibuat dengan kunci debug sementara yang berbeda-beda, sehingga Android tidak mengizinkan pembaruan langsung. Untuk mencegah masalah itu pada build berikutnya, atur secret repositori `ANYAMAN_DEBUG_KEYSTORE_BASE64` dengan kunci signing debug yang tetap; tanpa secret tersebut, workflow memperingatkan bahwa kunci sementara dipakai.
+
 ## Pengembangan
 
 Memerlukan Node.js 22, Java JDK 17, Android SDK, dan Gradle Android:
